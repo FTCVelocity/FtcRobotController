@@ -112,11 +112,6 @@ public class TeleOp extends LinearOpMode {
 			system.rollers.setAssistPower(
 					Settings.Controls.ASSIST_INVERT ? -assistInput : assistInput
 			);
-//			double assistInput = assistPad.right_trigger - assistPad.left_trigger;
-//			if (Math.abs(assistInput) < Settings.Controls.ASSIST_DEADBAND) {
-//				assistInput = 0;
-//			}
-//			system.rollers.setAssistPower(Settings.Controls.ASSIST_INVERT ? -assistInput : assistInput);
 
 			// Telemetry diagnostics
 			telemetry.addData("Pose", system.follower.getPose());

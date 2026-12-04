@@ -99,7 +99,6 @@ public class TeleOp extends LinearOpMode {
 				system.rollers.endStop();
 			}
 
-			// Assist roller (third intake roller): configured gamepad, right trigger in, left trigger out
 			Gamepad assistPad = gamepad2;
 			double assistInput = 0;
 

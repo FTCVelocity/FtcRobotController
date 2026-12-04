@@ -4,6 +4,8 @@ import com.pedropathing.geometry.Pose;
 
 public class Settings {
 	public static class Rollers {
+
+
 		public static double INTAKE_SPEED = 0.5;
 		public static double INTAKE_STOP = 0;
 		public static double INTAKE_OUT = -1;
@@ -11,11 +13,11 @@ public class Settings {
 		public static double MIDDLE_STOP = 0;
 		public static double MIDDLE_OUT = -1;
 
-		public static double END_IN = 0.825;
+		public static double END_IN = 0.7;
 		public static double END_STOP = 0;
-		public static double END_OUT = -0.825;
+		public static double END_OUT = -0.7;
 
-		public static double ASSIST_SPEED = 1;
+		public static double ASSIST_SPEED = 1.0;
 		public static double ASSIST_STOP = 0;
 	}
 

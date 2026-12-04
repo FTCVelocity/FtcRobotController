@@ -3,6 +3,7 @@ package org.firstinspires.ftc.teamcode;
 import static org.firstinspires.ftc.teamcode.configuration.Settings.Positions.STORED_POSE;
 
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
+import com.qualcomm.robotcore.hardware.Gamepad;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
 import org.firstinspires.ftc.teamcode.configuration.Settings;
@@ -33,7 +34,7 @@ public class TeleOp extends LinearOpMode {
 			system.update();
 
 			// POV Mode uses left joystick to go forward & strafe, and right joystick to rotate.
-			double axial = -gamepad1.left_stick_y;  // Pushing stick forward gives negative value
+			double axial = gamepad1.left_stick_y;  // Pushing stick forward gives negative value
 			double lateral = gamepad1.left_stick_x;
 			double yaw = -gamepad1.right_stick_x;
 
@@ -98,6 +99,19 @@ public class TeleOp extends LinearOpMode {
 				system.rollers.endStop();
 			}
 
+			Gamepad assistPad = gamepad2;
+			double assistInput = 0;
+
+			if (gamepad2.right_bumper) {
+				assistInput = 1;
+			} else if (gamepad2.left_bumper) {
+				assistInput = -1;
+			}
+
+			system.rollers.setAssistPower(
+					Settings.Controls.ASSIST_INVERT ? -assistInput : assistInput
+			);
+
 			// Telemetry diagnostics
 			telemetry.addData("Pose", system.follower.getPose());
 
@@ -112,6 +126,11 @@ public class TeleOp extends LinearOpMode {
 			}
 			if (system.rollers.hasEnd()) {
 				telemetry.addData("End Wheels Power", system.rollers.getEndPower());
+			}
+			if (system.rollers.hasAssist()) {
+				telemetry.addData("Assist Power", system.rollers.getAssistPower());
+			} else {
+				telemetry.addData("Assist", "NOT FOUND");
 			}
 			if (system.launcher.isInstalled()) {
 				telemetry.addData("Outtake Target", Launcher.ticksPerSecToRPM(system.launcher.targetTPS));

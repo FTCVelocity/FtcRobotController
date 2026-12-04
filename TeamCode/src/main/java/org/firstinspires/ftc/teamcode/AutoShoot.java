@@ -13,8 +13,7 @@ public class AutoShoot extends LinearOpMode {
     private static final double LAUNCH_RPM = Settings.Launcher.CLOSE_VELOCITY;
     private static final double SPINUP_TIMEOUT = 4.0;   // max seconds to wait for flywheel speed
     private static final double FEED_SECONDS = Settings.Auto.ROLL_TIME;  // how long rollers push balls
-    private static final double INTAKE_POWER = -1.0;
-    private static final double ASSIST_POWER = 1.0;  // same direction as intake
+    private static final double END_LEAD_SECONDS = 1.5;  // END runs alone this long before the other rollers start
 
     private System system;
 
@@ -58,19 +57,24 @@ public class AutoShoot extends LinearOpMode {
         while (opModeIsActive() && !system.launcher.isAtSpeed() && timer.seconds() < SPINUP_TIMEOUT) {
             refresh();
         }
+        if (!system.launcher.isAtSpeed()) {
+            telemetry.addData("WARNING", "Spin-up timed out, feeding below target speed");
+            telemetry.update();
+        }
 
         // 2. Feed the balls in
-        system.rollers.middleIn();
         system.rollers.endIn();
-        system.rollers.setIntakePower(INTAKE_POWER);
-        system.rollers.setAssistPower(ASSIST_POWER);   // NEW: assist wheel
+        waitSeconds(END_LEAD_SECONDS);
+        system.rollers.middleIn();
+        system.rollers.intakeIn();
+        system.rollers.assistIn();
         waitSeconds(FEED_SECONDS);
 
         // 3. Stop everything
         system.rollers.middleStop();
         system.rollers.endStop();
-        system.rollers.setIntakePower(0);
-        system.rollers.assistStop();                   // NEW
+        system.rollers.intakeStop();
+        system.rollers.assistStop();
         system.launcher.spinDown();
     }
 }

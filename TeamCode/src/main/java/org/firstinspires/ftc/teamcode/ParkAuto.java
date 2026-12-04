@@ -19,6 +19,7 @@ public class ParkAuto extends LinearOpMode {
 	private static final double TIMEOUT_SECONDS = 3.0;
 
 	private DcMotor frontLeft;
+
 	private DcMotor backLeft;
 	private DcMotor frontRight;
 	private DcMotor backRight;

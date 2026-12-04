@@ -5,84 +5,72 @@ import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
 import org.firstinspires.ftc.teamcode.configuration.Settings;
-import org.firstinspires.ftc.teamcode.hardware.Launcher;
 import org.firstinspires.ftc.teamcode.hardware.System;
 
 @Autonomous(name = "Auto Shoot", group = "Auto")
 public class AutoShoot extends LinearOpMode {
     // ===== TUNING =====
-    // true  = same direction as TeleOp A / X / Y (positive RPM)
-    // false = same direction as TeleOp B (negative RPM)
-    private static final boolean LAUNCHER_POSITIVE = false;
-
-    private static final double LAUNCH_RPM_MAGNITUDE = -Settings.Launcher.CLOSE_VELOCITY;
-    private static final double LAUNCH_RPM = LAUNCHER_POSITIVE ? LAUNCH_RPM_MAGNITUDE : -LAUNCH_RPM_MAGNITUDE;
-
-    private static final double MIN_FLYWHEEL_ONLY = 3.0;  // flywheel runs alone at least this long
-    private static final double MAX_WAIT = 6.0;           // feed by this time even if not at speed
-    private static final double TOTAL_SECONDS = 30.0;
-
-    // Intake and assist run the same direction. Flip the sign to reverse.
-    private static final double INTAKE_POWER = -1.0;      // scaled by INTAKE_SPEED
-    private static final double ASSIST_POWER = -1.0;      // scaled by ASSIST_SPEED
+    private static final double LAUNCH_RPM = Settings.Launcher.CLOSE_VELOCITY;
+    private static final double SPINUP_TIMEOUT = 4.0;   // max seconds to wait for flywheel speed
+    private static final double FEED_SECONDS = Settings.Auto.ROLL_TIME;  // how long rollers push balls
+    private static final double INTAKE_POWER = -1.0;
+    private static final double ASSIST_POWER = 1.0;  // same direction as intake
 
     private System system;
+
+    // Keeps hub data and launcher speed readings fresh while waiting
+    private void waitSeconds(double seconds) {
+        ElapsedTime t = new ElapsedTime();
+        while (opModeIsActive() && t.seconds() < seconds) {
+            refresh();
+        }
+    }
+
+    private void refresh() {
+        system.updateHubs();       // required: bulk caching is MANUAL
+        system.launcher.update();  // updates RPM readings
+        telemetry.addData("Launcher Target", Launcher_target());
+        telemetry.addData("Launcher Actual", system.launcher.getRPM());
+        telemetry.addData("At speed", system.launcher.isAtSpeed());
+        telemetry.addData("Assist Power", system.rollers.getAssistPower());
+        telemetry.update();
+    }
+
+    private double Launcher_target() {
+        return org.firstinspires.ftc.teamcode.hardware.Launcher.ticksPerSecToRPM(system.launcher.targetTPS);
+    }
 
     @Override
     public void runOpMode() {
         system = new System(hardwareMap);
 
-        // Nothing but the flywheel may move at the start
-        system.rollers.intakeStop();
-        system.rollers.middleStop();
-        system.rollers.endStop();
-        system.rollers.assistStop();
-
-        telemetry.addData("Version", "v7 launcher direction switch");
+        telemetry.addData("Status", "Ready");
         telemetry.addData("Installed", system.installedSummary());
-        telemetry.addData("Launcher target RPM", LAUNCH_RPM);
         telemetry.update();
 
         waitForStart();
 
-        ElapsedTime timer = new ElapsedTime();
-
-        // Flywheel starts immediately
+        // 1. Spin up the launcher
         system.launcher.setRPM(LAUNCH_RPM);
         system.launcher.spinUp();
 
-        boolean feeding = false;
-
-        while (opModeIsActive() && timer.seconds() < TOTAL_SECONDS) {
-            system.updateHubs();
-            system.launcher.update();
-
-            double t = timer.seconds();
-            if (!feeding && t >= MIN_FLYWHEEL_ONLY
-                    && (system.launcher.isAtSpeed() || t >= MAX_WAIT)) {
-                feeding = true;
-            }
-
-            if (feeding) {
-                system.rollers.setIntakePower(INTAKE_POWER);
-                system.rollers.setAssistPower(ASSIST_POWER);
-                system.rollers.middleOut();
-                system.rollers.endOut();
-            }
-
-            telemetry.addData("Time", "%.1f / %.0f s", t, TOTAL_SECONDS);
-            telemetry.addData("Feeding", feeding);
-            telemetry.addData("Launcher Target", Launcher.ticksPerSecToRPM(system.launcher.targetTPS));
-            telemetry.addData("Launcher Actual", system.launcher.getRPM());
-            telemetry.addData("Intake Power", system.rollers.hasIntake() ? system.rollers.intake.getPower() : "NOT FOUND");
-            telemetry.addData("Assist Power", system.rollers.hasAssist() ? system.rollers.getAssistPower() : "NOT FOUND");
-            telemetry.update();
+        ElapsedTime timer = new ElapsedTime();
+        while (opModeIsActive() && !system.launcher.isAtSpeed() && timer.seconds() < SPINUP_TIMEOUT) {
+            refresh();
         }
 
-        system.rollers.intakeStop();
+        // 2. Feed the balls in
+        system.rollers.middleIn();
+        system.rollers.endIn();
+        system.rollers.setIntakePower(INTAKE_POWER);
+        system.rollers.setAssistPower(ASSIST_POWER);   // NEW: assist wheel
+        waitSeconds(FEED_SECONDS);
+
+        // 3. Stop everything
         system.rollers.middleStop();
         system.rollers.endStop();
-        system.rollers.assistStop();
+        system.rollers.setIntakePower(0);
+        system.rollers.assistStop();                   // NEW
         system.launcher.spinDown();
     }
 }

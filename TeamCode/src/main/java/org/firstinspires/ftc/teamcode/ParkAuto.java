@@ -141,7 +141,6 @@ public class ParkAuto extends LinearOpMode {
 
 		// Stay parked for the remainder of Autonomous
 		while (opModeIsActive()) {
-
 			telemetry.addLine("PARKED");
 			telemetry.update();
 			idle();

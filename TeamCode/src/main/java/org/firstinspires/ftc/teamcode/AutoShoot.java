@@ -68,6 +68,7 @@ public class AutoShoot extends LinearOpMode {
         while (opModeIsActive() && !system.launcher.isAtSpeed() && timer.seconds() < SPINUP_TIMEOUT) {
             refresh();
         }
+
         if (!system.launcher.isAtSpeed()) {
             telemetry.addData("WARNING", "Spin-up timed out, feeding below target speed");
             telemetry.update();
@@ -79,6 +80,7 @@ public class AutoShoot extends LinearOpMode {
         system.rollers.middleIn();
         system.rollers.setIntakePower(INTAKE_FEED_POWER);
         system.rollers.setAssistPower(ASSIST_FEED_POWER);
+
         waitSeconds(FEED_SECONDS);
 
         // 3. Stop everything
@@ -109,3 +111,4 @@ public class AutoShoot extends LinearOpMode {
         }
     }
 }
+

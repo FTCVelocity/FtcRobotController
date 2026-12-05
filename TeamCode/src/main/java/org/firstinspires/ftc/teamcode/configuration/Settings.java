@@ -53,7 +53,7 @@ public class Settings {
 	}
 
 	public static class Auto {
-		public static double ROLL_TIME = 2.0; // Time in seconds to run rollers
+		public static double ROLL_TIME = 6.0; // Time in seconds to run rollers
 	}
 
 	public static class Positions {

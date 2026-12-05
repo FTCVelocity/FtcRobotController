@@ -5,7 +5,6 @@ import com.pedropathing.geometry.Pose;
 public class Settings {
 	public static class Rollers {
 
-
 		public static double INTAKE_SPEED = 0.5;
 		public static double INTAKE_STOP = 0;
 		public static double INTAKE_OUT = -1;
@@ -41,7 +40,7 @@ public class Settings {
 	}
 
 	public static class Launcher {
-		public static double CLOSE_VELOCITY = 2650;
+		public static double CLOSE_VELOCITY = 2580;
 		public static double FAR_VELOCITY = 3600;
 		public static double MAX_SPEED_ERROR = 50;
 		public static double TICKS_PER_REVOLUTION = 28;
@@ -54,7 +53,7 @@ public class Settings {
 	}
 
 	public static class Auto {
-		public static double ROLL_TIME = 2.0; // Time in seconds to run rollers
+		public static double ROLL_TIME = 6.0; // Time in seconds to run rollers
 	}
 
 	public static class Positions {

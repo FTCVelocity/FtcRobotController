@@ -1,5 +1,8 @@
 package org.firstinspires.ftc.teamcode;
 
+import com.pedropathing.geometry.BezierLine;
+import com.pedropathing.geometry.Pose;
+import com.pedropathing.paths.PathChain;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.util.ElapsedTime;
@@ -13,8 +16,12 @@ public class AutoShoot extends LinearOpMode {
     private static final double LAUNCH_RPM = Settings.Launcher.CLOSE_VELOCITY;
     private static final double SPINUP_TIMEOUT = 4.0;   // max seconds to wait for flywheel speed
     private static final double FEED_SECONDS = Settings.Auto.ROLL_TIME;  // how long rollers push balls
-    private static final double INTAKE_POWER = -1.0;
-    private static final double ASSIST_POWER = 1.0;  // same direction as intake
+    private static final double INTAKE_FEED_POWER = -1.0;
+    private static final double ASSIST_FEED_POWER = 1.0;
+    private static final double END_LEAD_SECONDS = 4.0;  // END runs alone this long before the other rollers start
+    private static final double PARK_FORWARD_INCHES = 12.0;
+    private static final double PARK_LEFT_INCHES = 5.0;
+    private static final double PARK_TIMEOUT_SECONDS = 5.0;
 
     private System system;
 
@@ -44,6 +51,9 @@ public class AutoShoot extends LinearOpMode {
     public void runOpMode() {
         system = new System(hardwareMap);
 
+        Pose startPose = new Pose(0, 0, 0);
+        system.follower.setStartingPose(startPose);
+
         telemetry.addData("Status", "Ready");
         telemetry.addData("Installed", system.installedSummary());
         telemetry.update();
@@ -59,18 +69,46 @@ public class AutoShoot extends LinearOpMode {
             refresh();
         }
 
+        if (!system.launcher.isAtSpeed()) {
+            telemetry.addData("WARNING", "Spin-up timed out, feeding below target speed");
+            telemetry.update();
+        }
+
         // 2. Feed the balls in
-        system.rollers.middleIn();
         system.rollers.endIn();
-        system.rollers.setIntakePower(INTAKE_POWER);
-        system.rollers.setAssistPower(ASSIST_POWER);   // NEW: assist wheel
+        waitSeconds(END_LEAD_SECONDS);
+        system.rollers.middleIn();
+        system.rollers.setIntakePower(INTAKE_FEED_POWER);
+        system.rollers.setAssistPower(ASSIST_FEED_POWER);
+
         waitSeconds(FEED_SECONDS);
 
         // 3. Stop everything
         system.rollers.middleStop();
         system.rollers.endStop();
-        system.rollers.setIntakePower(0);
-        system.rollers.assistStop();                   // NEW
+        system.rollers.intakeStop();
+        system.rollers.assistStop();
         system.launcher.spinDown();
+
+        // 4. Park
+        driveToPark(startPose);
+    }
+
+    private void driveToPark(Pose startPose) {
+        Pose parkPose = new Pose(PARK_FORWARD_INCHES, PARK_LEFT_INCHES, startPose.getHeading());
+        PathChain parkPath = system.follower.pathBuilder()
+                .addPath(new BezierLine(startPose, parkPose))
+                .setConstantHeadingInterpolation(startPose.getHeading())
+                .build();
+        system.follower.followPath(parkPath, true);
+
+        ElapsedTime timer = new ElapsedTime();
+        while (opModeIsActive() && system.follower.isBusy() && timer.seconds() < PARK_TIMEOUT_SECONDS) {
+            system.update();
+            telemetry.addData("Status", "Parking");
+            telemetry.addData("Pose", system.follower.getPose());
+            telemetry.update();
+        }
     }
 }
+

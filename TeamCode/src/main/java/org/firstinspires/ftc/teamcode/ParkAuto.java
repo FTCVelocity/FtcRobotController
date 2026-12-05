@@ -7,6 +7,7 @@ import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
 @Autonomous(name = "Auto - 1127", group = "Auto")
+
 public class ParkAuto extends LinearOpMode {
 
 	// GoBILDA 435 RPM Yellow Jacket, 13.7:1
@@ -17,7 +18,6 @@ public class ParkAuto extends LinearOpMode {
 
 	private static final double DRIVE_POWER = 1;
 	private static final double TIMEOUT_SECONDS = 3.0;
-
 	private DcMotor frontLeft;
 
 	private DcMotor backLeft;
@@ -82,6 +82,7 @@ public class ParkAuto extends LinearOpMode {
 		telemetry.addLine("Park Auto Ready");
 		telemetry.addData("Target Ticks", targetTicks);
 		telemetry.addData("Distance", DISTANCE_INCHES);
+
 		telemetry.update();
 
 		waitForStart();
@@ -124,6 +125,7 @@ public class ParkAuto extends LinearOpMode {
 			telemetry.addData("Front Right", frontRight.getCurrentPosition());
 			telemetry.addData("Back Right", backRight.getCurrentPosition());
 			telemetry.addData("Target", targetTicks);
+
 			telemetry.update();
 
 			idle();

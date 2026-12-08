@@ -1,8 +1,7 @@
 repositories {
     mavenCentral()
+    maven { url 'https://repo.dairy.foundation/releases/'}
     google() // Needed for androidx
-    maven { url = "https://mymaven.bylazar.com/releases"}
-    maven { url = "https://www.matthewo.tech/maven/"}
 }
 
 dependencies {
@@ -15,11 +14,7 @@ dependencies {
     implementation 'org.firstinspires.ftc:FtcCommon:12.0.0'
     implementation 'org.firstinspires.ftc:Vision:12.0.0'
     implementation 'androidx.appcompat:appcompat:1.2.0'
-    implementation 'androidx.appcompat:appcompat-resources:1.7.1'
-    implementation 'com.pedropathing:ftc:2.0.4'
-    implementation 'com.pedropathing:telemetry:1.0.0'
-    implementation 'com.bylazar:fullpanels:1.0.12'
-    implementation 'org.team11260:fast-load:0.1.2'
 
+    implementation 'com.pedropathing:revhub:3.0.2'
+    implementation 'com.pedropathing:tuning:1.0.3'
 }
-

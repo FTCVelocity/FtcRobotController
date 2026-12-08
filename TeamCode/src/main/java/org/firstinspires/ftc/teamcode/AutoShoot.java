@@ -18,9 +18,13 @@ public class AutoShoot extends LinearOpMode {
     private static final double FEED_SECONDS = Settings.Auto.ROLL_TIME;  // how long rollers push balls
     private static final double INTAKE_FEED_POWER = -1.0;
     private static final double ASSIST_FEED_POWER = 1.0;
-    private static final double END_LEAD_SECONDS = 4.0;  // END runs alone this long before the other rollers start
-    private static final double PARK_FORWARD_INCHES = 12.0;
-    private static final double PARK_LEFT_INCHES = 5.0;
+    private static final double END_LEAD_SECONDS = 4.0;  // runs alone this long before the other rollers start
+
+    private static final double START_FORWARD_INCHES = 1.2;  // og: 4 , move forward this far before shooting
+    private static final double START_TIMEOUT_SECONDS = 1.0; // og : 3
+
+    private static final double PARK_FORWARD_INCHES = 12.0; //og: 12.0
+    private static final double PARK_LEFT_INCHES = 5.0; //og:5.0
     private static final double PARK_TIMEOUT_SECONDS = 5.0;
 
     private System system;
@@ -52,6 +56,10 @@ public class AutoShoot extends LinearOpMode {
         system = new System(hardwareMap);
 
         Pose startPose = new Pose(0, 0, 0);
+        // Same direction as the park move: forward is negative X on your robot
+        Pose shootPose = new Pose(-START_FORWARD_INCHES, 0, startPose.getHeading());
+        Pose parkPose = new Pose(-PARK_FORWARD_INCHES, PARK_LEFT_INCHES, startPose.getHeading());
+
         system.follower.setStartingPose(startPose);
 
         telemetry.addData("Status", "Ready");
@@ -60,10 +68,13 @@ public class AutoShoot extends LinearOpMode {
 
         waitForStart();
 
-        // 1. Spin up the launcher
+        // 1. Start the flywheel, then drive forward while it spins up
         system.launcher.setRPM(LAUNCH_RPM);
         system.launcher.spinUp();
 
+        driveTo(startPose, shootPose, START_TIMEOUT_SECONDS, "Moving to shoot spot");
+
+        // Wait for the flywheel if it still isn't at speed
         ElapsedTime timer = new ElapsedTime();
         while (opModeIsActive() && !system.launcher.isAtSpeed() && timer.seconds() < SPINUP_TIMEOUT) {
             refresh();
@@ -90,25 +101,24 @@ public class AutoShoot extends LinearOpMode {
         system.rollers.assistStop();
         system.launcher.spinDown();
 
-        // 4. Park
-        driveToPark(startPose);
+        // 4. Park (starts from the shoot spot, same final park position as before)
+        driveTo(shootPose, parkPose, PARK_TIMEOUT_SECONDS, "Parking");
     }
 
-    private void driveToPark(Pose startPose) {
-        Pose parkPose = new Pose(PARK_FORWARD_INCHES, PARK_LEFT_INCHES, startPose.getHeading());
-        PathChain parkPath = system.follower.pathBuilder()
-                .addPath(new BezierLine(startPose, parkPose))
-                .setConstantHeadingInterpolation(startPose.getHeading())
+    private void driveTo(Pose from, Pose to, double timeoutSeconds, String label) {
+        PathChain path = system.follower.pathBuilder()
+                .addPath(new BezierLine(from, to))
+                .setConstantHeadingInterpolation(from.getHeading())
                 .build();
-        system.follower.followPath(parkPath, true);
+        system.follower.followPath(path, true);
 
         ElapsedTime timer = new ElapsedTime();
-        while (opModeIsActive() && system.follower.isBusy() && timer.seconds() < PARK_TIMEOUT_SECONDS) {
-            system.update();
-            telemetry.addData("Status", "Parking");
+        while (opModeIsActive() && system.follower.isBusy() && timer.seconds() < timeoutSeconds) {
+            system.update();   // updates follower and launcher readings
+            telemetry.addData("Status", label);
             telemetry.addData("Pose", system.follower.getPose());
+            telemetry.addData("Launcher Actual", system.launcher.getRPM());
             telemetry.update();
         }
     }
 }
-

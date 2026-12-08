@@ -65,7 +65,7 @@ public class TeleOp extends LinearOpMode {
 			double turretInput = Math.abs(gamepad2.right_stick_x) < 0.05 ? 0 : gamepad2.right_stick_x;
 			system.turret.setPower(turretInput);
 
-			// Outtake control — press 'A' to run low goal, 'X' for high goal
+
 			if (gamepad2.a) {
 				system.launcher.setRPM(Settings.Launcher.CLOSE_VELOCITY);
 			} else if (gamepad2.b) {
@@ -82,7 +82,7 @@ public class TeleOp extends LinearOpMode {
 				system.launcher.spinDown();
 			}
 
-			// Middle roller (gamepad 2 d-pad) and end roller (gamepad 1 d-pad)
+			
 			if (gamepad2.dpad_up) {
 				system.rollers.middleIn();    // Forward
 			} else if (gamepad2.dpad_down) {
@@ -114,6 +114,9 @@ public class TeleOp extends LinearOpMode {
 
 			// Telemetry diagnostics
 			telemetry.addData("Pose", system.follower.getPose());
+
+			telemetry.addData("G1 A / G2 A", gamepad1.a + " / " + gamepad2.a);
+			telemetry.addData("G1 user / G2 user", gamepad1.getGamepadId() + " / " + gamepad2.getGamepadId());
 
 			if (system.rollers.hasIntake()) {
 				telemetry.addData("Intake Power", system.rollers.intake.getPower());

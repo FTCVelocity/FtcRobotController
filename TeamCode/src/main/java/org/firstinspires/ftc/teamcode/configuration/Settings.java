@@ -14,7 +14,7 @@ public class Settings {
 
 		public static double END_IN = 0.7;
 		public static double END_STOP = 0;
-		public static double END_OUT = -0.7;
+		public static double END_OUT = -0.7;  //previous value 8.0
 
 		public static double ASSIST_SPEED = 1.0;
 		public static double ASSIST_STOP = 0;
@@ -40,7 +40,8 @@ public class Settings {
 	}
 
 	public static class Launcher {
-		public static double CLOSE_VELOCITY = 2580;
+
+		public static double CLOSE_VELOCITY = 2600;  //previous value 2600
 		public static double FAR_VELOCITY = 3600;
 		public static double MAX_SPEED_ERROR = 50;
 		public static double TICKS_PER_REVOLUTION = 28;

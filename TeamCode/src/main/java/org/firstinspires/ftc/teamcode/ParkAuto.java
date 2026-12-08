@@ -6,7 +6,7 @@ import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
-@Autonomous(name = "Auto - 1127", group = "Auto")
+@Autonomous(name = "Auto Park", group = "Auto")
 
 public class ParkAuto extends LinearOpMode {
 
@@ -14,7 +14,7 @@ public class ParkAuto extends LinearOpMode {
 	private static final double TICKS_PER_MOTOR_REV = 28.0;
 	private static final double GEAR_RATIO = 13.7;
 	private static final double WHEEL_DIAMETER = 4;
-	private static final double DISTANCE_INCHES = 12.0;
+	private static final double DISTANCE_INCHES = 18.0;
 
 	private static final double DRIVE_POWER = 1;
 	private static final double TIMEOUT_SECONDS = 3.0;

@@ -2,9 +2,11 @@ package org.firstinspires.ftc.teamcode.hardware;
 
 import static org.firstinspires.ftc.teamcode.configuration.Settings.Rollers.ASSIST_SPEED;
 import static org.firstinspires.ftc.teamcode.configuration.Settings.Rollers.ASSIST_STOP;
-import static org.firstinspires.ftc.teamcode.configuration.Settings.Rollers.END_IN;
+import static org.firstinspires.ftc.teamcode.configuration.Settings.Rollers.END_IN_TICKS_PER_SECOND;
 import static org.firstinspires.ftc.teamcode.configuration.Settings.Rollers.END_OUT;
 import static org.firstinspires.ftc.teamcode.configuration.Settings.Rollers.END_STOP;
+import static org.firstinspires.ftc.teamcode.configuration.Settings.Rollers.END_VELOCITY_F;
+import static org.firstinspires.ftc.teamcode.configuration.Settings.Rollers.END_VELOCITY_P;
 import static org.firstinspires.ftc.teamcode.configuration.Settings.Rollers.INTAKE_SPEED;
 import static org.firstinspires.ftc.teamcode.configuration.Settings.Rollers.INTAKE_STOP;
 import static org.firstinspires.ftc.teamcode.configuration.Settings.Rollers.MIDDLE_IN;
@@ -12,7 +14,9 @@ import static org.firstinspires.ftc.teamcode.configuration.Settings.Rollers.MIDD
 import static org.firstinspires.ftc.teamcode.configuration.Settings.Rollers.MIDDLE_STOP;
 
 import com.qualcomm.robotcore.hardware.DcMotor;
+import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
+import com.qualcomm.robotcore.hardware.PIDFCoefficients;
 
 /**
  * Feed rollers: intake (front roller), middle, end, and assist (third intake roller,
@@ -25,10 +29,10 @@ public class Rollers {
 
 	public final DcMotor intake;
 	public final DcMotor middle;
-	public final DcMotor end;
+	public final DcMotorEx end;
 	public final DcMotor assist;
 
-	public Rollers(DcMotor intake, DcMotor middle, DcMotor end, DcMotor assist) {
+	public Rollers(DcMotor intake, DcMotor middle, DcMotorEx end, DcMotor assist) {
 		this.intake = intake;
 		this.middle = middle;
 		this.end = end;
@@ -45,6 +49,9 @@ public class Rollers {
 
 		if (end != null) {
 			end.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
+			end.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
+			end.setPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER,
+					new PIDFCoefficients(END_VELOCITY_P, 0, 0, END_VELOCITY_F));
 			end.setPower(END_STOP);
 		}
 
@@ -121,7 +128,7 @@ public class Rollers {
 
 	public void endIn() {
 		if (end != null) {
-			end.setPower(END_IN);
+			end.setVelocity(END_IN_TICKS_PER_SECOND);
 		}
 	}
 

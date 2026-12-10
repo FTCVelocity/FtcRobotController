@@ -3,16 +3,16 @@ package org.firstinspires.ftc.teamcode.configuration;
 public class Settings {
 	public static class Rollers {
 
-		public static double INTAKE_SPEED = 0.5;
+		public static double INTAKE_SPEED = 1;
 		public static double INTAKE_STOP = 0;
 		public static double INTAKE_OUT = -1;
 		public static double MIDDLE_IN = 1;
 		public static double MIDDLE_STOP = 0;
 		public static double MIDDLE_OUT = -1;
 
-		public static double END_IN_TICKS_PER_SECOND = 1200;
+		public static double END_IN_TICKS_PER_SECOND = 1300;
 		public static double END_VELOCITY_P = 10.6;
-		public static double END_VELOCITY_F = 19.5;
+		public static double END_VELOCITY_F = 20.5;
 		public static double END_STOP = 0;
 		public static double END_OUT = -0.7;  //previous value 8.0
 

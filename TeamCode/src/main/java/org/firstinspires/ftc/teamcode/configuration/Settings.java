@@ -10,7 +10,9 @@ public class Settings {
 		public static double MIDDLE_STOP = 0;
 		public static double MIDDLE_OUT = -1;
 
-		public static double END_IN = 0.7;
+		public static double END_IN_TICKS_PER_SECOND = 1200;
+		public static double END_VELOCITY_P = 10.6;
+		public static double END_VELOCITY_F = 19.5;
 		public static double END_STOP = 0;
 		public static double END_OUT = -0.7;  //previous value 8.0
 

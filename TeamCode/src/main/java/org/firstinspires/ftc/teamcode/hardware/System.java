@@ -42,7 +42,7 @@ public class System {
 		rollers = new Rollers(
 				hwMap.tryGet(DcMotor.class, INTAKE),
 				hwMap.tryGet(DcMotor.class, MIDDLE),
-				hwMap.tryGet(DcMotor.class, END),
+				hwMap.tryGet(DcMotorEx.class, END),
 				hwMap.tryGet(DcMotor.class, THIRD_INTAKE_FINAL_ASSIST));
 
 		turret = new Turret(hwMap.tryGet(DcMotorEx.class, TURRET));

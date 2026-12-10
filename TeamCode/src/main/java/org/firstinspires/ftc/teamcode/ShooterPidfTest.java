@@ -27,6 +27,7 @@ public class ShooterPidfTest extends OpMode {
 	private static final double TICKS_PER_REVOLUTION = 28.0;
 	private static final double INITIAL_TARGET_TPS = 1800;
 	private static final double TARGET_STEP_TPS = 100;
+	private static final double DIP_TRACKING_TOLERANCE_TPS = 50;
 	private static final double[] STEP_SIZES = {1.0, 0.5, 0.1, 0.01, 0.001};
 	private static final double MAX_MOTOR_COMMAND = 32767.0;
 
@@ -40,8 +41,9 @@ public class ShooterPidfTest extends OpMode {
 	private boolean measuringMax = false;
 	private double maxTpsSeen = 0;
 	private double lowestTpsSinceReset = Double.MAX_VALUE;
+	private boolean dipTrackingArmed = false;
 
-	private boolean lastA, lastB, lastY, lastBack, lastLeftBumper, lastRightBumper;
+	private boolean lastA, lastB, lastY, lastBack, lastLeftBumper, lastRightBumper, lastStickButton;
 	private boolean lastUp, lastDown, lastLeft, lastRight;
 
 	@Override
@@ -69,9 +71,7 @@ public class ShooterPidfTest extends OpMode {
 		}
 
 		double velocity = motor.getVelocity();
-		if (shooterOn && !measuringMax) {
-			lowestTpsSinceReset = Math.min(lowestTpsSinceReset, velocity);
-		}
+		trackDip(velocity);
 		showTelemetry(velocity);
 	}
 
@@ -81,12 +81,22 @@ public class ShooterPidfTest extends OpMode {
 	}
 
 	private void handleButtons() {
-		if (gamepad1.a && !lastA) shooterOn = !shooterOn;
+		if (gamepad1.a && !lastA) {
+			shooterOn = !shooterOn;
+			resetDipTracking();
+		}
 		if (gamepad1.b && !lastB) stepIndex = (stepIndex + 1) % STEP_SIZES.length;
-		if (gamepad1.y && !lastY) lowestTpsSinceReset = Double.MAX_VALUE;
+		boolean resetPressed = (gamepad1.y && !lastY) || (gamepad1.left_stick_button && !lastStickButton);
+		if (resetPressed) resetDipTracking();
 		if (gamepad1.back && !lastBack && maxTpsSeen > 0) f = MAX_MOTOR_COMMAND / maxTpsSeen;
-		if (gamepad1.left_bumper && !lastLeftBumper) targetTps = Math.max(0, targetTps - TARGET_STEP_TPS);
-		if (gamepad1.right_bumper && !lastRightBumper) targetTps += TARGET_STEP_TPS;
+		if (gamepad1.left_bumper && !lastLeftBumper) {
+			targetTps = Math.max(0, targetTps - TARGET_STEP_TPS);
+			resetDipTracking();
+		}
+		if (gamepad1.right_bumper && !lastRightBumper) {
+			targetTps += TARGET_STEP_TPS;
+			resetDipTracking();
+		}
 
 		double step = STEP_SIZES[stepIndex];
 		if (gamepad1.dpad_up && !lastUp) p += step;
@@ -97,6 +107,7 @@ public class ShooterPidfTest extends OpMode {
 		lastA = gamepad1.a;
 		lastB = gamepad1.b;
 		lastY = gamepad1.y;
+		lastStickButton = gamepad1.left_stick_button;
 		lastBack = gamepad1.back;
 		lastLeftBumper = gamepad1.left_bumper;
 		lastRightBumper = gamepad1.right_bumper;
@@ -104,6 +115,25 @@ public class ShooterPidfTest extends OpMode {
 		lastDown = gamepad1.dpad_down;
 		lastLeft = gamepad1.dpad_left;
 		lastRight = gamepad1.dpad_right;
+	}
+
+	private void resetDipTracking() {
+		lowestTpsSinceReset = Double.MAX_VALUE;
+		dipTrackingArmed = false;
+	}
+
+	/** Records the lowest speed only after the wheel has first reached the target, so spin-up isn't counted as a dip. */
+	private void trackDip(double velocity) {
+		if (!shooterOn || measuringMax) {
+			dipTrackingArmed = false;
+			return;
+		}
+		if (Math.abs(targetTps - velocity) <= DIP_TRACKING_TOLERANCE_TPS) {
+			dipTrackingArmed = true;
+		}
+		if (dipTrackingArmed) {
+			lowestTpsSinceReset = Math.min(lowestTpsSinceReset, velocity);
+		}
 	}
 
 	private void startMeasurementIfRequested() {
@@ -143,7 +173,8 @@ public class ShooterPidfTest extends OpMode {
 		telemetry.addData("Actual", "%.0f ticks/s  (%.0f RPM)", velocity, toRpm(velocity));
 		telemetry.addData("Error", "%.0f ticks/s", targetTps - velocity);
 		telemetry.addData("Lowest since reset",
-				lowestTpsSinceReset == Double.MAX_VALUE ? "-" : String.format("%.0f ticks/s", lowestTpsSinceReset));
+				lowestTpsSinceReset == Double.MAX_VALUE ? "- (waiting for target speed)" : String.format("%.0f ticks/s", lowestTpsSinceReset));
+		telemetry.addData("Reset buttons (Y / left stick press)", gamepad1.y + " / " + gamepad1.left_stick_button);
 		telemetry.addLine("--------------------------------");
 		telemetry.addData("P", "%.4f  (D-pad up/down)", p);
 		telemetry.addData("F", "%.4f  (D-pad right/left)", f);

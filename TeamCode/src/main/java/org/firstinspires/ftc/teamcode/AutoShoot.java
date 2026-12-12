@@ -24,9 +24,8 @@ public class AutoShoot extends LinearOpMode {
     private static final double START_FORWARD_INCHES = 3.0;  // og: 4 , move forward this far before shooting
     private static final double START_TIMEOUT_SECONDS = 1.0; // og : 3
 
-    private static final double PARK_FORWARD_INCHES = 66.99; //og: 12.0
-    private static final double PARK_LEFT_INCHES = 55.928; //og:5.0
-    private static final double PARK_HEADING_RADIANS = 0.645;
+    private static final Pose START_POSE = new Pose(2.1286, -0.3023, 6.2746);
+    private static final Pose PARK_POSE = new Pose(87.123, 43.1517, 6.2197);
     private static final double PARK_TIMEOUT_SECONDS = 8.0;
 
     private System system;
@@ -46,7 +45,19 @@ public class AutoShoot extends LinearOpMode {
         telemetry.addData("Launcher Actual", system.launcher.getRPM());
         telemetry.addData("At speed", system.launcher.isAtSpeed());
         telemetry.addData("Assist Power", system.rollers.getAssistPower());
+        telemetry.addData("End Wheels Power", system.rollers.getEndPower());
+        telemetry.addData("Pose", formatPose(system.follower.pose()));
         telemetry.update();
+    }
+
+    private static String formatPose(Pose pose) {
+        return String.format("x %.2f  y %.2f  heading %.3f rad (%.1f deg)",
+                pose.x(), pose.y(), pose.heading(), Math.toDegrees(pose.heading()));
+    }
+
+    private static double degreesBetween(double directionRadians, double headingRadians) {
+        double difference = directionRadians - headingRadians;
+        return Math.toDegrees(Math.atan2(Math.sin(difference), Math.cos(difference)));
     }
 
     private double Launcher_target() {
@@ -57,15 +68,30 @@ public class AutoShoot extends LinearOpMode {
     public void runOpMode() {
         system = new System(hardwareMap);
 
-        Pose startPose = new Pose(0, 0, 0);
-        Pose shootPose = new Pose(START_FORWARD_INCHES, 0, startPose.heading());
-        Pose parkPose = new Pose(PARK_FORWARD_INCHES, PARK_LEFT_INCHES, PARK_HEADING_RADIANS);
+        Pose startPose = START_POSE;
+        Pose shootPose = new Pose(
+                startPose.x() + START_FORWARD_INCHES * Math.cos(startPose.heading()),
+                startPose.y() + START_FORWARD_INCHES * Math.sin(startPose.heading()),
+                startPose.heading());
+        Pose parkPose = PARK_POSE;
 
         system.follower.setPose(startPose);
 
-        telemetry.addData("Status", "Ready");
-        telemetry.addData("Installed", system.installedSummary());
-        telemetry.update();
+        double parkDistance = Math.hypot(parkPose.x() - shootPose.x(), parkPose.y() - shootPose.y());
+        double parkDirection = Math.atan2(parkPose.y() - shootPose.y(), parkPose.x() - shootPose.x());
+        double parkAngleFromStartHeading = degreesBetween(parkDirection, startPose.heading());
+
+        while (!isStarted() && !isStopRequested()) {
+            system.update();
+            telemetry.addData("Status", "Ready");
+            telemetry.addData("Installed", system.installedSummary());
+            telemetry.addData("Start pose", formatPose(startPose));
+            telemetry.addData("Current pose", formatPose(system.follower.pose()));
+            telemetry.addData("Park pose", formatPose(parkPose));
+            telemetry.addData("Park distance (in)", "%.1f", parkDistance);
+            telemetry.addData("Park direction vs robot front (deg, 0 = ahead, + = left)", "%.1f", parkAngleFromStartHeading);
+            telemetry.update();
+        }
 
         waitForStart();
 
@@ -114,8 +140,10 @@ public class AutoShoot extends LinearOpMode {
         while (opModeIsActive() && system.follower.isBusy() && timer.seconds() < timeoutSeconds) {
             system.update();   // updates follower and launcher readings
             telemetry.addData("Status", label);
-            telemetry.addData("Pose", system.follower.pose());
-            telemetry.addData("Launcher Actual", system.launcher.getRPM());
+            telemetry.addData("Pose", formatPose(system.follower.pose()));
+            telemetry.addData("Target pose", formatPose(to));
+            telemetry.addData("Distance to target (in)", "%.1f", system.follower.distanceToEndpoint());
+            telemetry.addData("Time in move (s)", "%.1f / %.1f", timer.seconds(), timeoutSeconds);
             telemetry.update();
         }
     }

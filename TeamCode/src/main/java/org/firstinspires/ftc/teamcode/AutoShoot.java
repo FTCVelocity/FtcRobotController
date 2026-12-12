@@ -19,14 +19,14 @@ public class AutoShoot extends LinearOpMode {
     private static final double FEED_SECONDS = Settings.Auto.ROLL_TIME;  // how long rollers push balls
     private static final double INTAKE_FEED_POWER = -1.0;
     private static final double ASSIST_FEED_POWER = 1.0;
-    private static final double END_LEAD_SECONDS = 4.0;  // runs alone this long before the other rollers start
+    private static final double END_LEAD_SECONDS = 5.0;  // runs alone this long before the other rollers start
 
-    private static final double START_FORWARD_INCHES = 1.5;  // og: 4 , move forward this far before shooting
+    private static final double START_FORWARD_INCHES = 3.0;  // og: 4 , move forward this far before shooting
     private static final double START_TIMEOUT_SECONDS = 1.0; // og : 3
 
-    private static final double PARK_FORWARD_INCHES = 64.4; //og: 12.0
-    private static final double PARK_LEFT_INCHES = 59.8; //og:5.0
-    private static final double PARK_HEADING_RADIANS = 0.68;
+    private static final double PARK_FORWARD_INCHES = 66.99; //og: 12.0
+    private static final double PARK_LEFT_INCHES = 55.928; //og:5.0
+    private static final double PARK_HEADING_RADIANS = 0.645;
     private static final double PARK_TIMEOUT_SECONDS = 8.0;
 
     private System system;

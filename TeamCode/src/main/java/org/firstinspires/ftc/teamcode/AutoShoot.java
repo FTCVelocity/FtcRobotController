@@ -24,9 +24,10 @@ public class AutoShoot extends LinearOpMode {
     private static final double START_FORWARD_INCHES = 1.5;  // og: 4 , move forward this far before shooting
     private static final double START_TIMEOUT_SECONDS = 1.0; // og : 3
 
-    private static final double PARK_FORWARD_INCHES = 12.0; //og: 12.0
-    private static final double PARK_LEFT_INCHES = 5.0; //og:5.0
-    private static final double PARK_TIMEOUT_SECONDS = 5.0;
+    private static final double PARK_FORWARD_INCHES = 64.4; //og: 12.0
+    private static final double PARK_LEFT_INCHES = 59.8; //og:5.0
+    private static final double PARK_HEADING_RADIANS = 0.68;
+    private static final double PARK_TIMEOUT_SECONDS = 8.0;
 
     private System system;
 
@@ -58,7 +59,7 @@ public class AutoShoot extends LinearOpMode {
 
         Pose startPose = new Pose(0, 0, 0);
         Pose shootPose = new Pose(START_FORWARD_INCHES, 0, startPose.heading());
-        Pose parkPose = new Pose(PARK_FORWARD_INCHES, PARK_LEFT_INCHES, startPose.heading());
+        Pose parkPose = new Pose(PARK_FORWARD_INCHES, PARK_LEFT_INCHES, PARK_HEADING_RADIANS);
 
         system.follower.setPose(startPose);
 
@@ -101,12 +102,12 @@ public class AutoShoot extends LinearOpMode {
         system.rollers.assistStop();
         system.launcher.spinDown();
 
-        // 4. Park (starts from the shoot spot, same final park position as before)
+        // 4. Park
         driveTo(shootPose, parkPose, PARK_TIMEOUT_SECONDS, "Parking");
     }
 
     private void driveTo(Pose from, Pose to, double timeoutSeconds, String label) {
-        Path path = line(from, to).constant(from);
+        Path path = line(from, to).linear(from, to);
         system.follower.follow(path);
 
         ElapsedTime timer = new ElapsedTime();

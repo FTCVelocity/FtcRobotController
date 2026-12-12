@@ -21,7 +21,7 @@ public class AutoShoot extends LinearOpMode {
     private static final double ASSIST_FEED_POWER = 1.0;
     private static final double END_LEAD_SECONDS = 4.0;  // runs alone this long before the other rollers start
 
-    private static final double START_FORWARD_INCHES = 1.2;  // og: 4 , move forward this far before shooting
+    private static final double START_FORWARD_INCHES = 1.5;  // og: 4 , move forward this far before shooting
     private static final double START_TIMEOUT_SECONDS = 1.0; // og : 3
 
     private static final double PARK_FORWARD_INCHES = 12.0; //og: 12.0

@@ -25,7 +25,7 @@ import org.firstinspires.ftc.teamcode.configuration.Settings;
 @TeleOp(name = "Shooter PIDF Test", group = "Tuning")
 public class ShooterPidfTest extends OpMode {
 	private static final double TICKS_PER_REVOLUTION = 28.0;
-	private static final double INITIAL_TARGET_TPS = 1800;
+	private static final double INITIAL_TARGET_TPS = 1100;
 	private static final double TARGET_STEP_TPS = 100;
 	private static final double DIP_TRACKING_TOLERANCE_TPS = 50;
 	private static final double[] STEP_SIZES = {1.0, 0.5, 0.1, 0.01, 0.001};

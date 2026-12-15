@@ -14,12 +14,11 @@ import org.firstinspires.ftc.teamcode.hardware.System;
 @Autonomous(name = "Auto Shoot", group = "Auto")
 public class AutoShoot extends LinearOpMode {
     // ===== TUNING =====
-    private static final double LAUNCH_RPM = Settings.Launcher.CLOSE_VELOCITY;
-    private static final double SPINUP_TIMEOUT = 4.0;   // max seconds to wait for flywheel speed
     private static final double FEED_SECONDS = Settings.Auto.ROLL_TIME;  // how long rollers push balls
     private static final double INTAKE_FEED_POWER = -1.0;
     private static final double ASSIST_FEED_POWER = 1.0;
-    private static final double END_LEAD_SECONDS = 5.0;  // runs alone this long before the other rollers start
+    private static final double END_LEAD_SECONDS = 5.0;  // longest wait for END to reach speed before the other rollers start
+    private static final double END_AT_SPEED_HOLD_SECONDS = 0.1;  // END must stay at speed this long
 
     private static final double START_FORWARD_INCHES = 3.0;  // og: 4 , move forward this far before shooting
     private static final double START_TIMEOUT_SECONDS = 1.0; // og : 3
@@ -30,7 +29,6 @@ public class AutoShoot extends LinearOpMode {
 
     private System system;
 
-    // Keeps hub data and launcher speed readings fresh while waiting
     private void waitSeconds(double seconds) {
         ElapsedTime t = new ElapsedTime();
         while (opModeIsActive() && t.seconds() < seconds) {
@@ -38,14 +36,24 @@ public class AutoShoot extends LinearOpMode {
         }
     }
 
+    private void waitForEndAtSpeed() {
+        ElapsedTime total = new ElapsedTime();
+        ElapsedTime atSpeed = new ElapsedTime();
+        while (opModeIsActive() && total.seconds() < END_LEAD_SECONDS) {
+            refresh();
+            if (!system.rollers.isEndAtSpeed()) {
+                atSpeed.reset();
+            } else if (atSpeed.seconds() >= END_AT_SPEED_HOLD_SECONDS) {
+                return;
+            }
+        }
+    }
+
     private void refresh() {
         system.updateHubs();       // required: bulk caching is MANUAL
-        system.launcher.update();  // updates RPM readings
-        telemetry.addData("Launcher Target", Launcher_target());
-        telemetry.addData("Launcher Actual", system.launcher.getRPM());
-        telemetry.addData("At speed", system.launcher.isAtSpeed());
+        telemetry.addData("End speed (ticks/s)", "%.0f  (target %.0f)",
+                system.rollers.getEndVelocity(), Settings.Rollers.END_IN_TICKS_PER_SECOND);
         telemetry.addData("Assist Power", system.rollers.getAssistPower());
-        telemetry.addData("End Wheels Power", system.rollers.getEndPower());
         telemetry.addData("Pose", formatPose(system.follower.pose()));
         telemetry.update();
     }
@@ -58,10 +66,6 @@ public class AutoShoot extends LinearOpMode {
     private static double degreesBetween(double directionRadians, double headingRadians) {
         double difference = directionRadians - headingRadians;
         return Math.toDegrees(Math.atan2(Math.sin(difference), Math.cos(difference)));
-    }
-
-    private double Launcher_target() {
-        return org.firstinspires.ftc.teamcode.hardware.Launcher.ticksPerSecToRPM(system.launcher.targetTPS);
     }
 
     @Override
@@ -95,38 +99,21 @@ public class AutoShoot extends LinearOpMode {
 
         waitForStart();
 
-        // 1. Start the flywheel, then drive forward while it spins up
-        system.launcher.setRPM(LAUNCH_RPM);
-        system.launcher.spinUp();
-
+        // 1. Drive forward to the shoot spot
         driveTo(startPose, shootPose, START_TIMEOUT_SECONDS, "Moving to shoot spot");
 
-        // Wait for the flywheel if it still isn't at speed
-        ElapsedTime timer = new ElapsedTime();
-        while (opModeIsActive() && !system.launcher.isAtSpeed() && timer.seconds() < SPINUP_TIMEOUT) {
-            refresh();
-        }
-
-        if (!system.launcher.isAtSpeed()) {
-            telemetry.addData("WARNING", "Spin-up timed out, feeding below target speed");
-            telemetry.update();
-        }
-
-        // 2. Feed the balls in
+        // 2. Spin END up first, then feed the balls in
         system.rollers.endIn();
-        waitSeconds(END_LEAD_SECONDS);
-        system.rollers.middleIn();
+        waitForEndAtSpeed();
         system.rollers.setIntakePower(INTAKE_FEED_POWER);
         system.rollers.setAssistPower(ASSIST_FEED_POWER);
 
         waitSeconds(FEED_SECONDS);
 
         // 3. Stop everything
-        system.rollers.middleStop();
         system.rollers.endStop();
         system.rollers.intakeStop();
         system.rollers.assistStop();
-        system.launcher.spinDown();
 
         // 4. Park
         driveTo(shootPose, parkPose, PARK_TIMEOUT_SECONDS, "Parking");
@@ -138,7 +125,7 @@ public class AutoShoot extends LinearOpMode {
 
         ElapsedTime timer = new ElapsedTime();
         while (opModeIsActive() && system.follower.isBusy() && timer.seconds() < timeoutSeconds) {
-            system.update();   // updates follower and launcher readings
+            system.update();   // updates follower
             telemetry.addData("Status", label);
             telemetry.addData("Pose", formatPose(system.follower.pose()));
             telemetry.addData("Target pose", formatPose(to));

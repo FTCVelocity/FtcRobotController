@@ -104,7 +104,8 @@ public class AutoShoot extends LinearOpMode {
 
         // 2. Spin END up first, then feed the balls in
         system.rollers.endIn();
-        waitForEndAtSpeed();
+        //waitForEndAtSpeed();
+        waitSeconds(END_LEAD_SECONDS)
         system.rollers.setIntakePower(INTAKE_FEED_POWER);
         system.rollers.setAssistPower(ASSIST_FEED_POWER);
 

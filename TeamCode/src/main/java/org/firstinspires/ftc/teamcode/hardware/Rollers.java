@@ -4,14 +4,12 @@ import static org.firstinspires.ftc.teamcode.configuration.Settings.Rollers.ASSI
 import static org.firstinspires.ftc.teamcode.configuration.Settings.Rollers.ASSIST_STOP;
 import static org.firstinspires.ftc.teamcode.configuration.Settings.Rollers.END_IN_TICKS_PER_SECOND;
 import static org.firstinspires.ftc.teamcode.configuration.Settings.Rollers.END_OUT;
+import static org.firstinspires.ftc.teamcode.configuration.Settings.Rollers.END_SPEED_TOLERANCE_TPS;
 import static org.firstinspires.ftc.teamcode.configuration.Settings.Rollers.END_STOP;
 import static org.firstinspires.ftc.teamcode.configuration.Settings.Rollers.END_VELOCITY_F;
 import static org.firstinspires.ftc.teamcode.configuration.Settings.Rollers.END_VELOCITY_P;
 import static org.firstinspires.ftc.teamcode.configuration.Settings.Rollers.INTAKE_SPEED;
 import static org.firstinspires.ftc.teamcode.configuration.Settings.Rollers.INTAKE_STOP;
-import static org.firstinspires.ftc.teamcode.configuration.Settings.Rollers.MIDDLE_IN;
-import static org.firstinspires.ftc.teamcode.configuration.Settings.Rollers.MIDDLE_OUT;
-import static org.firstinspires.ftc.teamcode.configuration.Settings.Rollers.MIDDLE_STOP;
 
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
@@ -19,32 +17,25 @@ import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.PIDFCoefficients;
 
 /**
- * Feed rollers: intake (front roller), middle, end, and assist (third intake roller,
- * helps the final stage of the transfer).
+ * The three ball-handling motors: intake (drives the first and second stage), assist (final
+ * feed stage) and end (the wheels that throw the ball, run under velocity control).
  *
- * PHASE 1: intake, middle, end, and assist are handled safely. If any motor is null
- * (missing from robot configuration), its methods do nothing so it never crashes.
+ * A motor missing from the robot configuration is passed in as null, and its methods do nothing.
  */
 public class Rollers {
 
 	public final DcMotor intake;
-	public final DcMotor middle;
 	public final DcMotorEx end;
 	public final DcMotor assist;
 
-	public Rollers(DcMotor intake, DcMotor middle, DcMotorEx end, DcMotor assist) {
+	public Rollers(DcMotor intake, DcMotorEx end, DcMotor assist) {
 		this.intake = intake;
-		this.middle = middle;
 		this.end = end;
 		this.assist = assist;
 
 		if (intake != null) {
 			intake.setDirection(DcMotorSimple.Direction.REVERSE);
 			intake.setPower(INTAKE_STOP);
-		}
-
-		if (middle != null) {
-			middle.setPower(MIDDLE_STOP);
 		}
 
 		if (end != null) {
@@ -65,10 +56,6 @@ public class Rollers {
 		return intake != null;
 	}
 
-	public boolean hasMiddle() {
-		return middle != null;
-	}
-
 	public boolean hasEnd() {
 		return end != null;
 	}
@@ -80,7 +67,7 @@ public class Rollers {
 	// ---------- Intake ----------
 
 	/**
-	 * @param power 1 = full in, -1 = full out, 0 = stop. Scaled by INTAKE_SPEED.
+	 * @param power positive = TeleOp's intake-in direction, negative = reverse, 0 = stop. Scaled by INTAKE_SPEED.
 	 */
 	public void setIntakePower(double power) {
 		if (intake != null) {
@@ -88,40 +75,8 @@ public class Rollers {
 		}
 	}
 
-	public void intakeIn() {
-		setIntakePower(1);
-	}
-
 	public void intakeStop() {
 		setIntakePower(0);
-	}
-
-	public void intakeOut() {
-		setIntakePower(-1);
-	}
-
-	// ---------- Middle ----------
-
-	public void middleIn() {
-		if (middle != null) {
-			middle.setPower(MIDDLE_IN);
-		}
-	}
-
-	public void middleStop() {
-		if (middle != null) {
-			middle.setPower(MIDDLE_STOP);
-		}
-	}
-
-	public void middleOut() {
-		if (middle != null) {
-			middle.setPower(MIDDLE_OUT);
-		}
-	}
-
-	public double getMiddlePower() {
-		return middle != null ? middle.getPower() : 0;
 	}
 
 	// ---------- End ----------
@@ -144,11 +99,15 @@ public class Rollers {
 		}
 	}
 
-	public double getEndPower() {
-		return end != null ? end.getPower() : 0;
+	public double getEndVelocity() {
+		return end != null ? end.getVelocity() : 0;
 	}
 
-	// ---------- Assist (third intake roller) ----------
+	public boolean isEndAtSpeed() {
+		return end == null || Math.abs(END_IN_TICKS_PER_SECOND - end.getVelocity()) <= END_SPEED_TOLERANCE_TPS;
+	}
+
+	// ---------- Assist ----------
 
 	/**
 	 * @param power 1 = full in, -1 = full out, 0 = stop. Scaled by ASSIST_SPEED.
@@ -159,16 +118,8 @@ public class Rollers {
 		}
 	}
 
-	public void assistIn() {
-		setAssistPower(1);
-	}
-
 	public void assistStop() {
 		setAssistPower(0);
-	}
-
-	public void assistOut() {
-		setAssistPower(-1);
 	}
 
 	public double getAssistPower() {

@@ -6,7 +6,7 @@ public class Settings {
 		public static double INTAKE_SPEED = 0.75;
 		public static double INTAKE_STOP = 0;
 
-		public static double END_IN_TICKS_PER_SECOND = 1250;
+		public static double END_IN_TICKS_PER_SECOND = 1200;
 		public static double END_SPEED_TOLERANCE_TPS = 50;
 		public static double END_VELOCITY_P = 10.6;
 		public static double END_VELOCITY_F = 20.5;

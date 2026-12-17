@@ -12,7 +12,7 @@ import com.qualcomm.robotcore.util.ElapsedTime;
 import org.firstinspires.ftc.teamcode.pedro.Constants;
 
 @Autonomous(name = "Auto Park", group = "Auto")
-public class ParkAuto extends LinearOpMode {
+public class AutoPark extends LinearOpMode {
     // ===== TUNING =====
     private static final double DISTANCE_INCHES = 18.0;
     private static final double TIMEOUT_SECONDS = 5.0;

@@ -23,9 +23,9 @@ public class TeleOpShootAssist extends LinearOpMode {
 	private Pose shootTarget = null;
 	private boolean drivingToShootPose = false;
 	private boolean holdingShootPose = false;
+	private boolean lastA = false;
 	private boolean lastB = false;
-	private boolean lastY = false;
-	private boolean hiveTipped = false;
+	private String targetName = "none";
 	private String message = "";
 
 	private void cancelShootPose() {
@@ -33,19 +33,20 @@ public class TeleOpShootAssist extends LinearOpMode {
 		holdingShootPose = false;
 	}
 
-	private void goToShootPose() {
+	private void goToShootPose(Pose target, String name) {
 		cancelShootPose();
 
-		Pose target = hiveTipped ? SECOND_SHOOT_POSE : FIRST_SHOOT_POSE;
 		Pose current = system.follower.pose();
 		double distance = Math.hypot(target.x() - current.x(), target.y() - current.y());
 		if (distance > MAX_DISTANCE_TO_SHOOT_POSE_INCHES) {
-			message = String.format("Too far from the shoot pose (%.0f in), drive closer", distance);
+			message = String.format("Too far from the %s shoot pose (%.0f in), drive closer", name, distance);
 			return;
 		}
 
 		shootTarget = target;
+		targetName = name;
 		message = "";
+		system.rollers.endIn();
 
 		if (distance < ALREADY_AT_SHOOT_POSE_INCHES) {
 			system.follower.hold(target);
@@ -82,16 +83,15 @@ public class TeleOpShootAssist extends LinearOpMode {
 					|| Math.abs(gamepad1.left_stick_x) > STICK_CANCEL_DEADBAND
 					|| Math.abs(gamepad1.right_stick_x) > STICK_CANCEL_DEADBAND;
 
+			if (gamepad1.a && !lastA) {
+				goToShootPose(FIRST_SHOOT_POSE, "FIRST");
+			}
+			lastA = gamepad1.a;
+
 			if (gamepad1.b && !lastB) {
-				goToShootPose();
+				goToShootPose(SECOND_SHOOT_POSE, "SECOND");
 			}
 			lastB = gamepad1.b;
-
-			if (gamepad1.y && !lastY) {
-				hiveTipped = !hiveTipped;
-				message = "";
-			}
-			lastY = gamepad1.y;
 
 			if (sticksMoved) {
 				cancelShootPose();
@@ -138,9 +138,8 @@ public class TeleOpShootAssist extends LinearOpMode {
 					Settings.Controls.ASSIST_INVERT ? -assistInput : assistInput
 			);
 
-			telemetry.addData("Shoot spot (Y toggles)", hiveTipped ? "SECOND (after hive tip)" : "FIRST");
+			telemetry.addData("Shoot spot (A = FIRST, B = SECOND)", drivingToShootPose ? "DRIVING to " + targetName : holdingShootPose ? "HOLDING " + targetName : "manual");
 			telemetry.addData("Pose", system.follower.pose());
-			telemetry.addData("Shoot pose (B)", drivingToShootPose ? "DRIVING" : holdingShootPose ? "HOLDING" : "manual");
 			if (!message.isEmpty()) {
 				telemetry.addData("Note", message);
 			}

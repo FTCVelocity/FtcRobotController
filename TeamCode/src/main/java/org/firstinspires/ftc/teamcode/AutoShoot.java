@@ -20,11 +20,11 @@ public class AutoShoot extends LinearOpMode {
     private static final double END_LEAD_SECONDS = 5.0;  // longest wait for END to reach speed before the other rollers start
     private static final double END_AT_SPEED_HOLD_SECONDS = 0.1;  // END must stay at speed this long
 
-    private static final double START_FORWARD_INCHES = 3.0;  // og: 4 , move forward this far before shooting
-    private static final double START_TIMEOUT_SECONDS = 1.0; // og : 3
+    private static final double START_TIMEOUT_SECONDS = 2.0;
 
     private static final Pose START_POSE = new Pose(2.1286, -0.3023, 6.2746);
-    private static final Pose PARK_POSE = new Pose(87.123, 43.1517, 6.2197);
+    private static final Pose SHOOT_POSE = new Pose(1.161, 0.249, 2.511);
+    private static final Pose PARK_POSE = new Pose(-75.84, -17.804, 3.093);
     private static final double PARK_TIMEOUT_SECONDS = 8.0;
 
     private System system;
@@ -73,10 +73,7 @@ public class AutoShoot extends LinearOpMode {
         system = new System(hardwareMap);
 
         Pose startPose = START_POSE;
-        Pose shootPose = new Pose(
-                startPose.x() + START_FORWARD_INCHES * Math.cos(startPose.heading()),
-                startPose.y() + START_FORWARD_INCHES * Math.sin(startPose.heading()),
-                startPose.heading());
+        Pose shootPose = SHOOT_POSE;
         Pose parkPose = PARK_POSE;
 
         system.follower.setPose(startPose);
@@ -104,8 +101,7 @@ public class AutoShoot extends LinearOpMode {
 
         // 2. Spin END up first, then feed the balls in
         system.rollers.endIn();
-        //waitForEndAtSpeed();
-        waitSeconds(END_LEAD_SECONDS);
+        waitForEndAtSpeed();
         system.rollers.setIntakePower(INTAKE_FEED_POWER);
         system.rollers.setAssistPower(ASSIST_FEED_POWER);
 

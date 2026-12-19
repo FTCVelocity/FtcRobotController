@@ -16,15 +16,15 @@ public class AutoShoot extends LinearOpMode {
     // ===== TUNING =====
     private static final double FEED_SECONDS = Settings.Auto.ROLL_TIME;  // how long rollers push balls
     private static final double INTAKE_FEED_POWER = -1.0;
-    private static final double ASSIST_FEED_POWER = 1.0;
+    private static final double ASSIST_FEED_POWER = 0.75;
     private static final double END_LEAD_SECONDS = 5.0;  // longest wait for END to reach speed before the other rollers start
     private static final double END_AT_SPEED_HOLD_SECONDS = 0.1;  // END must stay at speed this long
 
     private static final double START_TIMEOUT_SECONDS = 2.0;
 
     private static final Pose START_POSE = new Pose(2.1286, -0.3023, 6.2746);
-    private static final Pose SHOOT_POSE = new Pose(1.161, 0.249, 2.511);
-    private static final Pose PARK_POSE = new Pose(-75.84, -17.804, 3.093);
+    private static final Pose SHOOT_POSE = new Pose(12.418, 19.955, 5.735);
+    private static final Pose PARK_POSE = new Pose(91.09, 37.879, 6.269);
     private static final double PARK_TIMEOUT_SECONDS = 8.0;
 
     private System system;
@@ -101,7 +101,8 @@ public class AutoShoot extends LinearOpMode {
 
         // 2. Spin END up first, then feed the balls in
         system.rollers.endIn();
-        waitForEndAtSpeed();
+        //waitForEndAtSpeed();
+        waitSeconds(END_LEAD_SECONDS);
         system.rollers.setIntakePower(INTAKE_FEED_POWER);
         system.rollers.setAssistPower(ASSIST_FEED_POWER);
 

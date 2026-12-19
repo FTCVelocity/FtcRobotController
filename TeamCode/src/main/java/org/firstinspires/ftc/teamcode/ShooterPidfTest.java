@@ -34,8 +34,8 @@ public class ShooterPidfTest extends OpMode {
         private static final double MAX_MOTOR_COMMAND = 32767.0;
         private static final double INTAKE_FEED_POWER = -1.0;
         private static final double ASSIST_FEED_POWER = 1.0;
-        private static final double INTAKE_FEED_POWER = -1.0;
-        private static final double ASSIST_FEED_POWER = 1.0;
+//        private static final double INTAKE_FEED_POWER = -1.0;
+//        private static final double ASSIST_FEED_POWER = 1.0;
         private static final double FEED_TRIGGER_THRESHOLD = 0.5;
 
         private DcMotorEx motor;

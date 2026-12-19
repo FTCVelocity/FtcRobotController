@@ -11,34 +11,22 @@ import org.firstinspires.ftc.teamcode.hardware.System;
 
 @com.qualcomm.robotcore.eventloop.opmode.TeleOp(name = "TeleOp Shoot Assist", group = "OpMode")
 public class TeleOpShootAssist extends LinearOpMode {
-	private enum Alliance { NONE, BLUE, RED }
-
 	private static final double STICK_CANCEL_DEADBAND = 0.1;
 	private static final double ALREADY_AT_SHOOT_POSE_INCHES = 0.5;
 	private static final double MAX_DISTANCE_TO_SHOOT_POSE_INCHES = 24.0;
 
-	// Not measured yet: B does nothing on the red alliance until this is set.
-	private static final Pose RED_SHOOT_POSE = null;
+	private static final Pose FIRST_SHOOT_POSE = AutoShoot.SHOOT_POSE;
+	private static final Pose SECOND_SHOOT_POSE = new Pose(123.922, 22.150, 3.772);  // used once the hive has tipped
 
 	private final ElapsedTime runtime = new ElapsedTime();
 	private System system;
-	private Alliance alliance = Alliance.NONE;
 	private Pose shootTarget = null;
 	private boolean drivingToShootPose = false;
 	private boolean holdingShootPose = false;
 	private boolean lastB = false;
+	private boolean lastY = false;
+	private boolean hiveTipped = false;
 	private String message = "";
-
-	private Pose shootPoseForAlliance() {
-		switch (alliance) {
-			case BLUE:
-				return AutoShoot.SHOOT_POSE;
-			case RED:
-				return RED_SHOOT_POSE;
-			default:
-				return null;
-		}
-	}
 
 	private void cancelShootPose() {
 		drivingToShootPose = false;
@@ -48,16 +36,7 @@ public class TeleOpShootAssist extends LinearOpMode {
 	private void goToShootPose() {
 		cancelShootPose();
 
-		if (alliance == Alliance.NONE) {
-			message = "Pick an alliance at Init first";
-			return;
-		}
-		Pose target = shootPoseForAlliance();
-		if (target == null) {
-			message = alliance + " shoot pose is not set yet";
-			return;
-		}
-
+		Pose target = hiveTipped ? SECOND_SHOOT_POSE : FIRST_SHOOT_POSE;
 		Pose current = system.follower.pose();
 		double distance = Math.hypot(target.x() - current.x(), target.y() - current.y());
 		if (distance > MAX_DISTANCE_TO_SHOOT_POSE_INCHES) {
@@ -78,14 +57,6 @@ public class TeleOpShootAssist extends LinearOpMode {
 		drivingToShootPose = true;
 	}
 
-	private void selectAllianceDuringInit() {
-		if (gamepad1.left_bumper) {
-			alliance = Alliance.BLUE;
-		} else if (gamepad1.right_bumper) {
-			alliance = Alliance.RED;
-		}
-	}
-
 	@Override
 	public void runOpMode() {
 		system = new System(hardwareMap);
@@ -93,11 +64,9 @@ public class TeleOpShootAssist extends LinearOpMode {
 		system.follower.update();
 
 		while (!isStarted() && !isStopRequested()) {
-			selectAllianceDuringInit();
 			system.update();
 			telemetry.addData("Status", "Initialized");
 			telemetry.addData("Installed", system.installedSummary());
-			telemetry.addData("Alliance (left bumper = BLUE, right bumper = RED)", alliance);
 			telemetry.addData("Pose", system.follower.pose());
 			telemetry.update();
 		}
@@ -117,6 +86,12 @@ public class TeleOpShootAssist extends LinearOpMode {
 				goToShootPose();
 			}
 			lastB = gamepad1.b;
+
+			if (gamepad1.y && !lastY) {
+				hiveTipped = !hiveTipped;
+				message = "";
+			}
+			lastY = gamepad1.y;
 
 			if (sticksMoved) {
 				cancelShootPose();
@@ -163,7 +138,7 @@ public class TeleOpShootAssist extends LinearOpMode {
 					Settings.Controls.ASSIST_INVERT ? -assistInput : assistInput
 			);
 
-			telemetry.addData("Alliance", alliance);
+			telemetry.addData("Shoot spot (Y toggles)", hiveTipped ? "SECOND (after hive tip)" : "FIRST");
 			telemetry.addData("Pose", system.follower.pose());
 			telemetry.addData("Shoot pose (B)", drivingToShootPose ? "DRIVING" : holdingShootPose ? "HOLDING" : "manual");
 			if (!message.isEmpty()) {
